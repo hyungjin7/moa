@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Button, Field, Icon, Input, InlineAlert } from '../../components/ui/index.jsx'
+import { automaticLoginUrl } from '../../lib/automatic-login.mjs'
 import AuthLayout from './auth-layout.jsx'
 import styles from './auth.module.css'
 
@@ -13,8 +14,17 @@ export default function LoginForm() {
   const [busy, setBusy] = useState(false)
   const [sso, setSso] = useState(false)
 
+  const started = useRef(false)
+
   useEffect(() => {
-    fetch('/api/oidc/config').then(r => r.json()).then(d => setSso(d.enabled === true)).catch(() => {})
+    fetch('/api/oidc/config').then(r => r.json()).then(d => {
+      setSso(d.enabled === true)
+      const target = automaticLoginUrl(d.enabled === true, window.location.search)
+      if (target && !started.current) {
+        started.current = true
+        window.location.replace(target)
+      }
+    }).catch(() => {})
     const notice = new URLSearchParams(window.location.search).get('msg')
     if (notice) setMessage(notice)
   }, [])

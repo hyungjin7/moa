@@ -49,6 +49,20 @@ async function flow(overrides = {}, next = '/p/allowed-project/report') {
 }
 let nativeCookie = 'moa_user=' + auth.mintUserCookie(admin), ssoCookie
 
+test('silent SSO preserves the target and returns without a loop when interaction is required', async () => {
+  const start = await oidc.begin(request('https://moa.example.test/api/oidc/login?automatic=1&next=%2Fp%2Fallowed-project'))
+  const target = new URL(start.headers.get('location'))
+  assert.equal(target.searchParams.get('prompt'), 'none')
+  const cookie = start.headers.getSetCookie()[0].split(';')[0]
+  const callback = 'https://moa.example.test/api/oidc/callback?' + new URLSearchParams({ state: target.searchParams.get('state'), error: 'login_required' })
+  await assert.rejects(() => oidc.finish(request(callback, 'moa_oidc_tx=wrong-browser')))
+  const result = await oidc.finish(request(callback, cookie))
+  const back = new URL(result.headers.get('location'))
+  assert.equal(back.pathname, '/login')
+  assert.equal(back.searchParams.get('auto'), '0')
+  assert.equal(back.searchParams.get('next'), '/p/allowed-project')
+  await assert.rejects(() => oidc.finish(request(callback, cookie)))
+})
 test('native password and session remain valid without an OIDC session', () => {
   assert.equal(users.verifyUser(member.email, 'fixture-password').id, member.id)
   assert.equal(api.getAuth(request('https://moa.example.test/api/me', nativeCookie)).role, 'admin')
