@@ -356,3 +356,7 @@ npm run build && npm start    # production — recommended when exposed (no erro
 - Background: `nohup npm run dev > /tmp/moa.log 2>&1 &`
 - If 5001 is taken, check with `lsof -i :5001` (`next dev` silently picks another port —
   avoid that).
+
+## Git & PR Workflow
+- 모든 요청사항은 작업 브랜치에서 **PR을 작성하고, 완료 후 `main`에 merge** 한다.
+- 코드 파일은 가급적 300줄을 넘지 않게 작성하고, 300줄을 넘으면 보고한다.
