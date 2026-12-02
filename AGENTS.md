@@ -360,3 +360,4 @@ npm run build && npm start    # production — recommended when exposed (no erro
 ## Git & PR Workflow
 - 모든 요청사항은 작업 브랜치에서 **PR을 작성하고, 완료 후 `main`에 merge** 한다.
 - 코드 파일은 가급적 300줄을 넘지 않게 작성하고, 300줄을 넘으면 보고한다.
+- 수정 후 검증을 실행하되, **검증이 안 된 경우(실패·미실행)에만 보고한다**.
